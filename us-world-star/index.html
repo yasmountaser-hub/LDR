@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/api/games/25006c01-d355-4d66-979e-036e92b0550d/files/__e/a56cf3ea-4bd6-42e1-a9e9-485e1d719045/">
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Us World 🌸</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Nunito', sans-serif; overflow: hidden; background: #1a0a2e; }
+    #game-root { width: 100vw; height: 100vh; overflow: hidden; position: relative; }
+
+    /* Scrollable inner content */
+    .screen { width: 100%; height: 100%; position: absolute; top: 0; left: 0; display: none; overflow-y: auto; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* Particles */
+    .particle { position: absolute; pointer-events: none; border-radius: 50%; animation: float-up linear infinite; }
+    @keyframes float-up {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* Fireflies */
+    .firefly { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #ffd700; box-shadow: 0 0 8px #ffd700; animation: firefly-float 4s ease-in-out infinite; pointer-events: none; }
+    @keyframes firefly-float {
+      0%, 100% { transform: translate(0,0); opacity: 0.3; }
+      25% { transform: translate(20px, -15px); opacity: 1; }
+      50% { transform: translate(-10px, -25px); opacity: 0.6; }
+      75% { transform: translate(15px, -10px); opacity: 1; }
+    }
+
+    /* Card styles */
+    .game-card { background: rgba(255,255,255,0.12); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 16px; cursor: pointer; transition: all 0.3s; }
+    .game-card:hover { transform: translateY(-4px) scale(1.02); background: rgba(255,255,255,0.2); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+    .game-card:active { transform: scale(0.98); }
+
+    /* Buttons */
+    .btn-primary { background: linear-gradient(135deg, #ff6b9d, #c44dff); color: white; border: none; border-radius: 50px; padding: 14px 32px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 20px rgba(196,77,255,0.4); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(196,77,255,0.6); }
+    .btn-secondary { background: rgba(255,255,255,0.15); backdrop-filter: blur(8px); color: white; border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; padding: 12px 28px; font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.3s; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); }
+
+    /* Mood orb */
+    .mood-orb { width: 70px; height: 70px; border-radius: 50%; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 2px solid rgba(255,255,255,0.4); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    .mood-orb:hover { transform: scale(1.15); }
+    .mood-orb.selected { transform: scale(1.2); box-shadow: 0 0 25px 8px currentColor; border-color: white; }
+
+    /* Plant growing animation */
+    @keyframes grow-in { from { transform: scaleY(0) translateY(20px); opacity: 0; } to { transform: scaleY(1) translateY(0); opacity: 1; } }
+    .plant { animation: grow-in 0.8s ease-out forwards; transform-origin: bottom; }
+
+    /* Avatar glow */
+    @keyframes warm-glow { 0%,100% { filter: drop-shadow(0 0 8px #ff6b9d); } 50% { filter: drop-shadow(0 0 20px #ffb3d1) drop-shadow(0 0 40px #ff6b9d); } }
+    .avatar-glow { animation: warm-glow 2s ease-in-out infinite; }
+
+    /* Stars twinkling */
+    @keyframes twinkle { 0%,100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal-box { background: linear-gradient(135deg, #1e0a3c, #2d1b5e); border: 1px solid rgba(255,255,255,0.2); border-radius: 24px; padding: 32px; max-width: 400px; width: 100%; color: white; }
+
+    /* Input styles */
+    .game-input { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: 12px; padding: 12px 16px; color: white; font-family: 'Nunito', sans-serif; font-size: 15px; width: 100%; outline: none; transition: border 0.3s; }
+    .game-input:focus { border-color: #c44dff; background: rgba(255,255,255,0.15); }
+    .game-input::placeholder { color: rgba(255,255,255,0.5); }
+
+    /* Nav bar */
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15, 5, 30, 0.95); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-around; align-items: center; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); z-index: 100; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 6px 12px; border-radius: 12px; transition: all 0.2s; color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 700; }
+    .nav-item.active { color: #ff6b9d; background: rgba(255,107,157,0.15); }
+    .nav-item span { font-size: 22px; }
+
+    /* Scroll helper */
+    .scroll-content { padding-bottom: 90px; }
+
+    /* Hug button */
+    @keyframes hug-pulse { 0% { transform: scale(1); } 50% { transform: scale(1.3); box-shadow: 0 0 40px rgba(255,107,157,0.8); } 100% { transform: scale(1); } }
+    .hug-pulse { animation: hug-pulse 0.6s ease-out; }
+
+    /* Connect4 grid */
+    .c4-cell { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.1); cursor: pointer; transition: all 0.2s; border: 2px solid rgba(255,255,255,0.2); }
+    .c4-cell:hover { background: rgba(255,255,255,0.25); }
+    .c4-cell.p1 { background: #ff6b9d; border-color: #ff3a7a; }
+    .c4-cell.p2 { background: #4dd8ff; border-color: #00b8e6; }
+
+    /* Checkers */
+    .checker-cell { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.2s; }
+    .checker-piece { width: 36px; height: 36px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.4); transition: all 0.2s; }
+
+    /* Ludo */
+    .ludo-cell { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+    /* Puzzle piece */
+    @keyframes piece-land { from { transform: scale(0.5) rotate(20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+    .puzzle-piece { animation: piece-land 0.4s ease-out forwards; }
+
+    /* Toast */
+    .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, #ff6b9d, #c44dff); color: white; padding: 12px 24px; border-radius: 50px; font-weight: 700; z-index: 9999; animation: toast-in 0.4s ease-out; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+    @keyframes toast-in { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
+    /* Invite link box */
+    .invite-box { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,107,157,0.4); border-radius: 14px; padding: 14px 16px; font-size: 13px; color: rgba(255,255,255,0.8); word-break: break-all; cursor: pointer; transition: all 0.2s; }
+    .invite-box:hover { background: rgba(255,107,157,0.15); }
+
+    /* Star */
+    .star { position: absolute; color: #ffd700; animation: twinkle ease-in-out infinite; pointer-events: none; }
+
+    /* Night clouds */
+    @keyframes cloud-drift { from { transform: translateX(-200px); } to { transform: translateX(calc(100vw + 200px)); } }
+    .cloud { position: absolute; font-size: 60px; opacity: 0.15; animation: cloud-drift linear infinite; pointer-events: none; }
+
+    /* Reaction game */
+    @keyframes target-appear { from { transform: scale(0); } to { transform: scale(1); } }
+    .reaction-target { animation: target-appear 0.2s ease-out; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div id="game-root">
+  <!-- All screens rendered by JS -->
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
